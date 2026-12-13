@@ -1,4 +1,4 @@
-# PAG-Asisten Audit Reimburse Makan Lembur
+# PAG-Asisten Audit Reimburse Uang Makan Lembur
 
 Aplikasi yang membaca foto struk makan lembur, memeriksanya terhadap kebijakan klaim, lalu menjelaskan keputusannya.
 Rancangan lengkap ada di halaman artifact tim. Repo ini baru **cangkang**: ketiga fitur masih stub yang mengembalikan data contoh berbentuk benar, jadi aplikasi sudah jalan dari ujung ke ujung.
