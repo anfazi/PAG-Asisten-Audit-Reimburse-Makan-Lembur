@@ -9,7 +9,7 @@ from features.genai_explain import answer
 from pipeline import baca_struk, periksa_klaim
 from schemas import FormKlaim, Item, Struk
 
-st.set_page_config(page_title="Asisten audit reimburse uang makan lembur", layout="centered")
+st.set_page_config(page_title="Asisten audit reimburse makan lembur", layout="centered")
 st.markdown("<style>.block-container{padding-top:2rem;max-width:880px}</style>", unsafe_allow_html=True)
 
 rupiah = lambda n: f"Rp{int(n):,}".replace(",", ".")
@@ -25,7 +25,7 @@ NAMA = {
 }
 UANG = {"batas", "diajukan"}
 
-st.title("Asisten audit reimburse uang makan lembur")
+st.title("Asisten audit reimburse makan lembur")
 st.caption("Dari foto struk makan lembur ke keputusan klaim yang bisa dijelaskan.")
 st.markdown(":blue-badge[1 · DL] baca struk   →   :violet-badge[2 · ML] periksa klaim   →   :orange-badge[3 · GenAI] jelaskan")
 
