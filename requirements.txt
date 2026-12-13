@@ -1,0 +1,6 @@
+streamlit>=1.40
+pandas
+# Tambahkan di sini saat fitur diisi, misalnya:
+# Anggota 1: torch, transformers, datasets (training di Colab, bukan di laptop)
+# Anggota 2: scikit-learn, xgboost
+# Anggota 3: sentence-transformers, faiss-cpu, google-generativeai (atau groq)
