@@ -5,11 +5,23 @@ Rancangan lengkap ada di halaman artifact tim. Repo ini baru **cangkang**: ketig
 
 ## Menjalankan
 
+Perlu Python 3.10 atau lebih baru. Di Windows pakai `py -m ...`, bukan `pip` atau `streamlit` langsung,
+karena perintah itu sering tidak ada di PATH (muncul error "streamlit is not recognized").
+
 ```powershell
-pip install -r requirements.txt
-python test_pipeline.py
-streamlit run app.py
+py -m pip install -r requirements.txt
+py -m streamlit run app.py
 ```
+
+Tes ujung ke ujung (tanpa UI), jalankan sebelum push:
+
+```powershell
+py test_pipeline.py
+```
+
+Kalau `py` tidak dikenal, pakai `python -m ...` sebagai gantinya. Di Mac atau Linux: `python3 -m pip ...` dan `python3 -m streamlit ...`.
+
+Jika `py -m streamlit` tetap gagal, pastikan paket sudah terpasang di Python yang sama: `py -m pip show streamlit`.
 
 ## Alur
 
@@ -29,6 +41,6 @@ UI, `pipeline.py`, dan integrasi dipegang Anggota 4.
 - Jaga tanda tangan fungsi dan bentuk data. Mengubah `schemas.py` harus disepakati bersama.
 - Keputusan dan nominal ditentukan di `ml_analyze.py`. GenAI hanya menjelaskan.
 - Kunci API di `.env` (lihat `.env.example`), jangan di-commit.
-- Jalankan `python test_pipeline.py` sebelum push.
+- Jalankan `py test_pipeline.py` sebelum push.
 - `data/` dan `models/` tidak masuk git. Simpan model besar di Google Drive.
 - Notebook Colab disimpan di `notebooks/`, bahan deck di `docs/`.

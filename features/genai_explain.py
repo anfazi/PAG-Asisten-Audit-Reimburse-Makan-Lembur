@@ -26,4 +26,8 @@ def answer(pertanyaan: str, hasil: HasilAnalisis) -> str:
         return "[CONTOH] Batasnya Rp75.000 per orang per makan (Pasal 2). Untuk 2 orang, batasnya Rp150.000."
     if "kenapa" in q or "disetujui" in q:
         return f"[CONTOH] Nominal disetujui Rp{hasil.nominal_disetujui:,}".replace(",", ".") + " karena total klaim melebihi batas per orang (Pasal 2), jadi hanya disetujui sampai batas."
-    return "[CONTOH] Pertanyaan ini belum punya jawaban contoh. Nanti dijawab dari kebijakan dan hasil analisis."
+    if "lembur" in q:
+        return "[CONTOH] Klaim makan hanya berlaku bila ada catatan lembur minimal 2 jam pada hari itu (Pasal 1)."
+    if "kapan" in q:
+        return "[CONTOH] Klaim diajukan paling lambat 7 hari setelah tanggal makan, dengan foto struk asli (Pasal 5)."
+    return "[CONTOH] Pertanyaan ini belum punya jawaban contoh. Coba salah satu contoh pertanyaan di atas. Nanti dijawab dari kebijakan dan hasil analisis."
