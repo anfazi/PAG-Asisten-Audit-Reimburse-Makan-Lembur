@@ -7,11 +7,18 @@ import pandas as pd
 import streamlit as st
 from PIL import Image
 
-from features.genai_explain import answer
-from pipeline import baca_struk, periksa_klaim
+import os
+
+if os.getenv("MODE_DEMO") == "1":  # hasil tetap tiga skenario, lihat demo/skenario_stub.py
+    from demo.skenario_stub import answer, baca_struk, periksa_klaim, pilih_skenario
+else:
+    from features.genai_explain import answer
+    from pipeline import baca_struk, periksa_klaim
 from schemas import FormKlaim, Item, Struk
 
 st.set_page_config(page_title="Asisten audit reimburse makan lembur", layout="centered")
+if os.getenv("MODE_DEMO") == "1":
+    pilih_skenario()
 st.markdown("<style>.block-container{padding-top:2rem;max-width:880px}</style>", unsafe_allow_html=True)
 
 rupiah = lambda n: f"Rp{int(n):,}".replace(",", ".")
@@ -19,12 +26,22 @@ STATUS = {"disetujui": ("green", "Disetujui"), "perlu_review": ("orange", "Perlu
 WARNA = {"lolos": "green", "melebihi": "orange", "janggal": "orange", "gagal": "red"}
 NAMA = {
     "total_cocok": "Total struk cocok",
-    "ada_lembur": "Ada catatan lembur",
+    "ada_lembur": "Ada catatan lembur pada tanggal ini",
     "batas_per_orang": "Dalam batas per orang",
     "item_terlarang": "Tidak ada item terlarang",
     "pola_janggal": "Pola klaim wajar",
     "klaim_ganda": "Bukan klaim ganda",
 }
+# kalimat bila pemeriksaan tidak lolos (label NAMA dipakai bila lolos)
+NAMA_TIDAK_LOLOS = {
+    ("total_cocok", "gagal"): "Total struk tidak cocok dengan rinciannya",
+    ("ada_lembur", "gagal"): "Tidak ada catatan lembur pada tanggal ini",
+    ("batas_per_orang", "melebihi"): "Melebihi batas per orang",
+    ("item_terlarang", "gagal"): "Ada item terlarang (misalnya alkohol)",
+    ("pola_janggal", "janggal"): "Pola klaim janggal",
+    ("klaim_ganda", "gagal"): "Sudah ada klaim lain pada hari yang sama",
+}
+teks_periksa = lambda p: NAMA_TIDAK_LOLOS.get((p.nama, p.hasil)) or NAMA.get(p.nama, p.nama)
 UANG = {"batas", "diajukan"}
 MAKS_MB = 10
 CONTOH_TANYA = [
@@ -193,7 +210,7 @@ if S.langkah == 2:
         m[1].metric("Disetujui", rupiah(hasil.nominal_disetujui))
         m[2].metric("Diajukan", rupiah(diajukan))
         st.markdown("\n".join(
-            f"- :{WARNA.get(p.hasil, 'gray')}-badge[{p.hasil}] {NAMA.get(p.nama, p.nama)}"
+            f"- :{WARNA.get(p.hasil, 'gray')}-badge[{p.hasil}] {teks_periksa(p)}"
             + (" · " + ", ".join(f"{k} {rupiah(v) if k in UANG else v}" for k, v in p.detail.items()) if p.detail else "")
             for p in hasil.pemeriksaan
         ))
@@ -239,7 +256,7 @@ if S.langkah == 4:
             st.write(f"{lolos} dari {len(hasil.pemeriksaan)} pemeriksaan lolos.")
             for p in hasil.pemeriksaan:
                 if p.hasil != "lolos":
-                    st.markdown(f"- :{WARNA.get(p.hasil, 'gray')}-badge[{p.hasil}] {NAMA.get(p.nama, p.nama)}")
+                    st.markdown(f"- :{WARNA.get(p.hasil, 'gray')}-badge[{p.hasil}] {teks_periksa(p)}")
         with c:
             st.markdown(":orange-badge[3 · GenAI]")
             st.caption("Keputusan dijelaskan")
