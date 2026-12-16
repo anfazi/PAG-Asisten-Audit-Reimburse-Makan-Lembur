@@ -13,7 +13,7 @@ HASIL = analyze(STRUK, FORM)
 BAIK = "Klaim perlu review. Disetujui Rp75.000 dari Rp304.326 karena melebihi batas (Pasal 2)."
 
 
-def _explain(ringkasan, draf="Halo [NAMA], " + BAIK):
+def _explain(ringkasan, draf="Halo Rekan, " + BAIK):
     jawaban = json.dumps({"ringkasan": ringkasan, "draf_pesan": draf})
     with patch.object(g, "_ada_kunci", lambda: True), patch.object(g, "cari_pasal", lambda q, k=3: [2, 7]), \
          patch.object(g, "_llm", lambda *a: jawaban):
@@ -34,7 +34,7 @@ def test_kebijakan():
 def test_explain():
     cadangan = g._penjelasan_cadangan(HASIL, STRUK, FORM)
     bagus = _explain(BAIK)
-    assert bagus.ringkasan == BAIK and bagus.draf_pesan.startswith("Halo Karyawan 1,")
+    assert bagus.ringkasan == BAIK and bagus.draf_pesan == f"Halo Karyawan 1,\n\n{BAIK}"
     assert _explain(BAIK.replace("75.000", "80.000")) == cadangan  # nominal karangan
     assert _explain(BAIK.replace("Pasal 2", "Pasal 9")) == cadangan  # pasal karangan
     assert _explain(BAIK.replace("perlu review", "disetujui")) == cadangan  # status berubah

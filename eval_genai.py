@@ -2,13 +2,16 @@
 
 python eval_genai.py          uji pencarian pasal, tanpa API
 python eval_genai.py --llm    juga menjawab semua soal lewat LLM -> docs/evaluasi_genai.csv,
-                              kolom `nilai` diisi manual: benar, sebagian, atau salah
+                              kolom `nilai` diisi manual: benar, sebagian, atau salah.
+                              Bila CSV sudah ada, hanya soal yang gagal dijawab yang diulang.
+                              Hapus CSV untuk mengulang semuanya.
 """
 import csv
 import sys
 import time
+from pathlib import Path
 
-from features.genai_explain import answer, cari_pasal
+from features.genai_explain import AI_MATI, answer, cari_pasal
 from features.ml_analyze import analyze
 from pipeline import baca_struk
 from schemas import FormKlaim
@@ -52,13 +55,25 @@ def uji_pencarian() -> None:
 def uji_llm() -> None:
     struk = baca_struk(b"")
     hasil = analyze(struk, FormKlaim("Karyawan 1", "2026-12-10", "17:00", "20:00", 1))
-    with open("docs/evaluasi_genai.csv", "w", newline="", encoding="utf-8-sig") as f:
+    berkas = Path("docs/evaluasi_genai.csv")
+    lama = {}
+    if berkas.exists():
+        with berkas.open(newline="", encoding="utf-8-sig") as f:
+            lama = {r["pertanyaan"]: r for r in csv.DictReader(f) if not r["jawaban_llm"].startswith(AI_MATI)}
+    baris, gagal = [], 0
+    for i, (q, pasal, acuan) in enumerate(SOAL, 1):
+        if q in lama:
+            jawaban, nilai = lama[q]["jawaban_llm"], lama[q]["nilai"]
+        else:
+            jawaban, nilai = answer(q, hasil), ""
+            time.sleep(5)  # kuota gratis dibatasi per menit
+        gagal += jawaban.startswith(AI_MATI)
+        baris.append([i, q, pasal or "-", " ".join(map(str, cari_pasal(q))), acuan, jawaban, nilai])
+    with berkas.open("w", newline="", encoding="utf-8-sig") as f:  # ditulis di akhir, jadi Ctrl+C tidak menghapus hasil lama
         tulis = csv.writer(f)
         tulis.writerow(["no", "pertanyaan", "pasal_acuan", "pasal_terambil", "jawaban_acuan", "jawaban_llm", "nilai"])
-        for i, (q, pasal, acuan) in enumerate(SOAL, 1):
-            tulis.writerow([i, q, pasal or "-", " ".join(map(str, cari_pasal(q))), acuan, answer(q, hasil), ""])
-            time.sleep(5)  # kuota gratis dibatasi per menit
-    print("Tersimpan di docs/evaluasi_genai.csv")
+        tulis.writerows(baris)
+    print(f"Tersimpan di {berkas}. Gagal dijawab LLM: {gagal} (jalankan lagi untuk mengulang yang gagal)")
 
 
 if __name__ == "__main__":

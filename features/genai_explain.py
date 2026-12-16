@@ -17,7 +17,9 @@ log = logging.getLogger(__name__)
 
 KEBIJAKAN = Path(__file__).parent.parent / "docs" / "kebijakan_klaim.md"
 MODEL_EMBEDDING = "intfloat/multilingual-e5-small"
-MODEL_LLM = "gemini-3.5-flash-lite"  # bisa diganti lewat GEMINI_MODEL di .env
+# dicoba berurutan: saat yang pertama sibuk (503), yang kedua biasanya masih jalan. GEMINI_MODEL di .env didahulukan.
+MODEL_LLM = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+AI_MATI = "Layanan AI sedang tidak tersedia."
 LABEL = {"disetujui": "disetujui", "perlu_review": "perlu review", "ditolak": "ditolak"}
 
 # (pemeriksaan, hasil) yang tidak lolos -> (kalimat alasan, pasal untuk teks cadangan)
@@ -96,13 +98,19 @@ def _llm(prompt: str, kunci_json: tuple[str, ...] = ()) -> str:
                 "required": list(kunci_json),
             },
         }
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options={"timeout": 30_000})
-    teks = client.models.generate_content(
-        model=os.getenv("GEMINI_MODEL") or MODEL_LLM, contents=prompt, config=config
-    ).text
-    if not teks:
-        raise ValueError("LLM mengembalikan jawaban kosong")
-    return teks.strip()
+    client = genai.Client(
+        api_key=os.environ["GEMINI_API_KEY"], http_options={"timeout": 15_000, "retry_options": {"attempts": 1}}
+    )
+    galat = None
+    for model in filter(None, (os.getenv("GEMINI_MODEL"), *MODEL_LLM)):
+        try:
+            if teks := client.models.generate_content(model=model, contents=prompt, config=config).text:
+                return teks.strip()
+            galat = ValueError("LLM mengembalikan jawaban kosong")
+        except Exception as e:
+            galat = e
+        log.warning("%s gagal: %s", model, str(galat)[:120])
+    raise galat
 
 
 def _uang(teks: str) -> set[int]:
@@ -130,6 +138,7 @@ def _data_klaim(hasil: HasilAnalisis) -> dict:
     return {
         "status": LABEL.get(hasil.status, hasil.status),
         "nominal_disetujui": rupiah(hasil.nominal_disetujui),
+        "pemeriksaan_lolos": [p.nama for p in hasil.pemeriksaan if p.hasil == "lolos"],
         "pemeriksaan_tidak_lolos": tidak_lolos,
     }
 
@@ -174,8 +183,8 @@ def explain(hasil: HasilAnalisis, struk: Struk, form: FormKlaim) -> Penjelasan:
             f"{konteks}\n\nTulis dua teks.\n"
             "ringkasan: 2 sampai 4 kalimat yang menyebut status, nominal disetujui, total diajukan, "
             "dan alasan tiap pemeriksaan yang tidak lolos beserta pasalnya.\n"
-            "draf_pesan: pesan singkat ke karyawan, diawali 'Halo [NAMA],', berisi keputusan, alasan, "
-            "dan langkah berikutnya.",
+            "draf_pesan: pesan singkat ke karyawan berisi keputusan, alasan, dan langkah berikutnya. "
+            "Tanpa salam pembuka dan tanpa nama, karena salam ditambahkan sistem.",
             ("ringkasan", "draf_pesan"),
         ))
         ringkasan, draf = jawaban["ringkasan"], jawaban["draf_pesan"]
@@ -183,7 +192,8 @@ def explain(hasil: HasilAnalisis, struk: Struk, form: FormKlaim) -> Penjelasan:
             _cek(teks, konteks, pasal)
             if data["status"] not in teks.lower() or hasil.nominal_disetujui not in _uang(teks):
                 raise ValueError("status atau nominal disetujui tidak disebut")
-        return Penjelasan(ringkasan, draf.replace("[NAMA]", form.nama))  # nama tidak dikirim ke API
+        draf = re.sub(r"^(Halo|Hai|Yth\.?)\b[^,\n]{0,40},\s*", "", draf.strip())
+        return Penjelasan(ringkasan, f"Halo {form.nama},\n\n{draf}")  # nama tidak dikirim ke API
     except Exception as e:
         log.warning("explain() memakai teks cadangan: %s", e)
         return _penjelasan_cadangan(hasil, struk, form)
@@ -201,8 +211,13 @@ def answer(pertanyaan: str, hasil: HasilAnalisis) -> str:
         konteks = _konteks(_data_klaim(hasil), pasal)
         jawaban = _llm(
             f"{konteks}\n\nPERTANYAAN:\n{pertanyaan}\n\n"
-            "Jawab dalam 1 sampai 3 kalimat. Bila jawabannya tidak ada di DATA KLAIM atau PASAL, "
-            "jawab persis: Tidak ada di kebijakan."
+            "Jawab langsung dalam 1 sampai 3 kalimat. Pertanyaan bisa memakai bahasa sehari-hari: cocokkan "
+            "maknanya dengan PASAL, lalu terapkan aturannya pada kasus yang ditanyakan.\n"
+            "Bila pertanyaannya tentang aturan atau pengandaian (bagaimana kalau, boleh tidak, apa akibatnya), jawab "
+            "dari PASAL saja dan jangan sebut status atau nominal klaim ini. Pakai DATA KLAIM hanya bila yang "
+            "ditanyakan adalah alasan atau hasil keputusan klaim ini.\n"
+            "Jawab persis "
+            "'Tidak ada di kebijakan.' hanya bila tidak ada satu pun PASAL atau DATA KLAIM yang membahas topiknya."
         )
         # "untuk 3 orang berapa?" boleh dijawab batas x 3 walau angkanya tidak tertulis di pasal
         batas = min(_uang(muat_pasal()[2]))
@@ -212,4 +227,4 @@ def answer(pertanyaan: str, hasil: HasilAnalisis) -> str:
     except Exception as e:
         log.warning("answer() memakai teks cadangan: %s", e)
         isi = muat_pasal()[pasal[0]].split("\n\n**Tanya:**")[0].replace("\n\n", ": ", 1)
-        return f"Layanan AI sedang tidak tersedia. Bagian kebijakan yang paling relevan: {isi}"
+        return f"{AI_MATI} Bagian kebijakan yang paling relevan: {isi}"
