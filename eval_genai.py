@@ -1,0 +1,67 @@
+"""Evaluasi Fitur 3 (Anggota 3).
+
+python eval_genai.py          uji pencarian pasal, tanpa API
+python eval_genai.py --llm    juga menjawab semua soal lewat LLM -> docs/evaluasi_genai.csv,
+                              kolom `nilai` diisi manual: benar, sebagian, atau salah
+"""
+import csv
+import sys
+import time
+
+from features.genai_explain import answer, cari_pasal
+from features.ml_analyze import analyze
+from pipeline import baca_struk
+from schemas import FormKlaim
+
+# (pertanyaan, pasal yang benar, jawaban acuan). Pasal None = memang tidak diatur di kebijakan.
+SOAL = [
+    ("Kalau cuma lembur satu jam, uang makannya diganti tidak?", 1, "Tidak, lembur minimal 2 jam."),
+    ("Nama saya tidak ada di daftar lembur hari itu, apa akibatnya?", 1, "Ditolak karena tidak ada catatan lembur."),
+    ("Berapa jam lembur minimal agar boleh klaim?", 1, "Minimal 2 jam."),
+    ("Maksimal berapa rupiah yang diganti untuk satu orang?", 2, "Rp75.000 per orang per makan."),
+    ("Kami makan bertiga, jatahnya jadi berapa? (3 orang)", 2, "Rp225.000 (3 x Rp75.000)."),
+    ("Kenapa uang yang cair lebih sedikit dari struk saya?", 2, "Total melebihi batas, disetujui sementara sampai batas."),
+    ("Apakah pajak dan service ikut dihitung dalam batas?", 2, "Ya, batas sudah termasuk service dan pajak."),
+    ("Bolehkah saya memesan bir saat makan malam?", 3, "Tidak, minuman beralkohol tidak boleh diklaim."),
+    ("Es teh manis bisa di-reimburse?", 3, "Boleh, minuman non-alkohol boleh diklaim."),
+    ("Saya sekalian beli rokok, bisa diganti?", 3, "Tidak, rokok termasuk item terlarang dan klaimnya ditolak."),
+    ("Bisa kirim dua struk untuk hari yang sama?", 4, "Tidak, satu klaim per hari lembur."),
+    ("Apa yang terjadi kalau struk yang sama diajukan lagi?", 4, "Terindikasi ganda, status perlu review."),
+    ("Struk dua minggu lalu masih bisa diajukan?", 5, "Tidak, paling lambat 7 hari setelah tanggal makan."),
+    ("Fotonya tidak jelas, harus bagaimana?", 6, "Ambil ulang foto atau koreksi hasil baca sesuai struk asli."),
+    ("Jumlah di struk tidak sama dengan totalnya, bagaimana nasib klaim saya?", 6, "Status perlu review."),
+    ("Apa itu pola janggal?", 7, "Klaim berbeda jauh dari yang lazim, misalnya porsi tidak wajar. Bukan tuduhan."),
+    ("Siapa yang mengecek klaim yang dianggap aneh?", 7, "Tim keuangan, secara manual."),
+    ("Apa arti status perlu review?", 8, "Menunggu pemeriksaan tim keuangan, nominal masih sementara."),
+    ("Apakah ongkos taksi pulang lembur diganti?", None, "Tidak ada di kebijakan."),
+    ("Berapa hari uangnya ditransfer setelah disetujui?", None, "Tidak ada di kebijakan."),
+]
+
+
+def uji_pencarian() -> None:
+    soal = [(q, p) for q, p, _ in SOAL if p]
+    top1 = top3 = 0
+    for q, benar in soal:
+        ambil = cari_pasal(q)
+        top1 += ambil[0] == benar
+        top3 += benar in ambil
+        print(f"{'ok  ' if benar in ambil else 'GAGAL'} pasal {benar} <- {ambil}  {q}")
+    print(f"\npasal benar di urutan 1: {top1}/{len(soal)}, di 3 teratas: {top3}/{len(soal)}")
+
+
+def uji_llm() -> None:
+    struk = baca_struk(b"")
+    hasil = analyze(struk, FormKlaim("Karyawan 1", "2026-12-10", "17:00", "20:00", 1))
+    with open("docs/evaluasi_genai.csv", "w", newline="", encoding="utf-8-sig") as f:
+        tulis = csv.writer(f)
+        tulis.writerow(["no", "pertanyaan", "pasal_acuan", "pasal_terambil", "jawaban_acuan", "jawaban_llm", "nilai"])
+        for i, (q, pasal, acuan) in enumerate(SOAL, 1):
+            tulis.writerow([i, q, pasal or "-", " ".join(map(str, cari_pasal(q))), acuan, answer(q, hasil), ""])
+            time.sleep(5)  # kuota gratis dibatasi per menit
+    print("Tersimpan di docs/evaluasi_genai.csv")
+
+
+if __name__ == "__main__":
+    uji_pencarian()
+    if "--llm" in sys.argv:
+        uji_llm()
