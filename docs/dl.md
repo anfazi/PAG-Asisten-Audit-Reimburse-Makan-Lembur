@@ -42,14 +42,18 @@ py eval_dl.py ekspor --split test validation         # data/cord_items.csv dan d
 
 - CORD v2 (`naver-clova-ix/cord-v2`), 1.000 struk Indonesia, split resmi 800/100/100, lisensi CC-BY-4.0.
 - Hasil EDA: lihat `docs/eda_cord_*.json` (diisi oleh `eval_dl.py eda` atau notebook 01).
-- Temuan awal dari 100 struk uji (`docs/eda_cord_test.json`, split latih belum dicek):
-  1. Rata-rata 2,5 item per struk. Nama dan harga baris hampir selalu ada (100% dan 98%), qty 88%,
-     harga satuan hanya 27%. Karena itu `Struk` memakai harga baris, bukan harga satuan.
-  2. Subtotal hanya ada di 65% struk, pajak 43%, service 12%, total 95%. Yang kosong diisi aturan
+- Temuan dari notebook 01 di Colab (18 Des 2026; angka split latih 800 struk, split uji mirip):
+  1. Rata-rata 2,7 item per struk (uji 2,5). Nama dan harga baris hampir selalu ada (99,6% dan 99,4%),
+     qty 90%, harga satuan hanya 30%. Karena itu `Struk` memakai harga baris, bukan harga satuan.
+  2. Subtotal hanya ada di 66% struk, pajak 44%, service 12%, total 97%. Yang kosong diisi aturan
      (subtotal = jumlah item, service/pajak = 0).
-  3. subtotal + service + pajak = total pada 91% struk; jumlah harga item = subtotal pada 96%.
-     Sisanya kebanyakan karena diskon (6% struk), yang tidak ada di kontrak `Struk`.
-  4. Total: median Rp52.650, p25 Rp28.000, p75 Rp138.000, maks Rp3,9 juta. 65% struk ≤ Rp75.000.
+  3. subtotal + service + pajak = total pada 89% struk; jumlah harga item = subtotal pada 95%.
+     Sisanya kebanyakan karena diskon (7,6% struk), yang tidak ada di kontrak `Struk`.
+  4. Total, semua 1.000 struk: median Rp45.700, p10 Rp17.000, p25 Rp24.375, p75 Rp100.000,
+     p90 Rp278.344, min Rp3.100, maks Rp3,9 juta. Di split latih 68% struk ≤ Rp75.000 dan 75% ≤ Rp100.000.
+     Sebarannya miring ke kanan (rata-rata Rp130.814 jauh di atas median), jadi batas klaim per orang
+     lebih aman dibandingkan dengan median, bukan rata-rata. Data untuk Anggota 2: `cord_totals.csv`
+     di Drive `pag-dl/`.
 
 ### Preprocessing (tahap 2)
 
