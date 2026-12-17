@@ -75,7 +75,7 @@ def _muat(nama: str):
     return processor, model, perangkat
 
 
-def baca_json(image, nama: str | None = None) -> dict:
+def baca_json(image, nama: str | None = None) -> dict | list:
     """Jalankan Donut pada satu gambar (PIL.Image atau bytes), kembalikan JSON format CORD."""
     import torch
     from PIL import Image
@@ -102,8 +102,7 @@ def baca_json(image, nama: str | None = None) -> dict:
     urutan = tok.batch_decode(keluaran)[0]
     urutan = urutan.replace(tok.eos_token, "").replace(tok.pad_token, "")
     urutan = re.sub(r"<.*?>", "", urutan, count=1).strip()  # buang token prompt pertama
-    hasil = processor.token2json(urutan)
-    return hasil if isinstance(hasil, dict) else {}
+    return processor.token2json(urutan)  # dict, atau list dict; parse_ke_struk merapikan keduanya
 
 
 def extract(image_bytes: bytes) -> Struk:

@@ -75,6 +75,33 @@ def _sebagai_list(nilai) -> list[dict]:
     return [v for v in nilai if isinstance(v, dict)]
 
 
+def _gabung(parse) -> dict:
+    """Keluaran Donut bisa berupa list dict (ada `<sep/>` di level atas) atau bukan dict sama sekali.
+
+    List digabung: menu disambung, kunci lain diambil dari kemunculan pertama. Selain dict/list -> {}.
+    """
+    if isinstance(parse, dict):
+        return parse
+    if not isinstance(parse, list):
+        return {}
+    hasil: dict = {}
+    for bagian in parse:
+        if not isinstance(bagian, dict):
+            continue
+        for k, v in bagian.items():
+            if k == "menu" and k in hasil:
+                hasil[k] = _sebagai_list(hasil[k]) + _sebagai_list(v)
+            else:
+                hasil.setdefault(k, v)
+    return hasil
+
+
+def _blok(nilai) -> dict:
+    """sub_total / total: dict, atau dict pertama bila Donut menulis lebih dari satu."""
+    daftar = _sebagai_list(nilai)
+    return daftar[0] if daftar else {}
+
+
 # ---------- CORD / Donut -> Struk ----------
 
 def _item(baris: dict) -> Item | None:
@@ -89,7 +116,7 @@ def _item(baris: dict) -> Item | None:
     return Item(nama or "(tanpa nama)", qty, harga or 0)
 
 
-def parse_ke_struk(parse: dict | None) -> Struk:
+def parse_ke_struk(parse: dict | list | None) -> Struk:
     """Ubah `gt_parse` CORD atau keluaran Donut menjadi `Struk`.
 
     - menu: setiap baris menjadi Item. Sub-item (menu.sub, misalnya tambahan topping) yang
@@ -99,7 +126,7 @@ def parse_ke_struk(parse: dict | None) -> Struk:
     - total kosong: subtotal + service + pajak.
     Diskon tidak punya tempat di `Struk` (kontrak data tim), jadi tidak dipakai.
     """
-    parse = parse or {}
+    parse = _gabung(parse)
     items: list[Item] = []
     for baris in _sebagai_list(parse.get("menu")):
         item = _item(baris)
@@ -110,8 +137,8 @@ def parse_ke_struk(parse: dict | None) -> Struk:
             if sub_item and sub_item.harga_baris:
                 items.append(sub_item)
 
-    sub_total = parse.get("sub_total") if isinstance(parse.get("sub_total"), dict) else {}
-    total_blok = parse.get("total") if isinstance(parse.get("total"), dict) else {}
+    sub_total = _blok(parse.get("sub_total"))
+    total_blok = _blok(parse.get("total"))
 
     subtotal = _harga(sub_total.get("subtotal_price"))
     if subtotal is None:

@@ -89,6 +89,17 @@ def test_json2token_format_donut():
     assert {"<s_menu>", "</s_menu>", "<s_nm>", "<s_total_price>"} <= kunci
 
 
+def test_parse_ke_struk_keluaran_list():
+    # Donut kadang menulis <sep/> di level atas sehingga token2json mengembalikan list dict
+    parse = [{"menu": {"nm": "A", "price": "10,000"}, "total": {"total_price": "15,000"}},
+             {"menu": [{"nm": "B", "price": "5,000"}]}, "sampah"]
+    s = parse_ke_struk(parse)
+    assert [i.nama for i in s.items] == ["A", "B"]
+    assert (s.subtotal, s.total) == (15000, 15000)
+    assert parse_ke_struk("teks") == parse_ke_struk({})
+    assert parse_ke_struk({"total": [{"total_price": "7,000"}, {"total_price": "1"}]}).total == 7000
+
+
 def test_loss_token_tidak_menggeser_labels():
     try:
         import torch
