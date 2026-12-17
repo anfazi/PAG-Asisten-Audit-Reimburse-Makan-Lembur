@@ -88,12 +88,24 @@ total cocok 10/10, keempat field cocok 9/10, F1 harga item 1,00, F1 item (nama +
 sekitar 7 detik per struk. Kesalahan yang terlihat: huruf salah baca pada nama item ("ICE BLAOKCOFFE",
 "AVOCAD COFFEE"), kata sampah di depan nama, dan satu nama terpotong. Angka 100 struk menyusul dari Colab.
 
+Hasil Donut pretrained di Colab T4 (notebook 02, 18 Des 2026, `docs/evaluasi_dl_donut_pretrained.json`).
+Kolom fine-tune diisi dari notebook 03.
+
 | Metrik (100 struk uji) | Donut pretrained | Donut fine-tune tim |
 |---|---|---|
-| Total cocok | | |
-| 4 field cocok | | |
-| F1 item | | |
-| Detik per struk | | |
+| Total cocok | 0,97 | |
+| Subtotal cocok | 0,94 | |
+| Service cocok | 0,99 | |
+| Pajak cocok | 0,97 | |
+| 4 field cocok | 0,89 | |
+| F1 item (nama + qty + harga) | 0,780 | |
+| F1 nama item | 0,792 | |
+| F1 harga item | 0,919 | |
+| Detik per struk (T4) | 1,13 | |
+
+Jenis kesalahan Donut pretrained (satu struk bisa lebih dari satu jenis): nama item salah baca 28,
+angka salah baca 18, item berlebih atau terpecah 7, item terlewat 4, qty salah 1. Kesalahan terbanyak
+ada di nama item, sedangkan angka (yang dipakai aturan klaim) jauh lebih sering benar.
 
 ### Keterbatasan
 

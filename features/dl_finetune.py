@@ -80,6 +80,19 @@ class DatasetCord:
         return pixel_values, labels
 
 
+def loss_token(logits, labels):
+    """Cross-entropy per token tanpa geser ulang: logits posisi t dibandingkan dengan labels posisi t.
+
+    Jangan pakai `model(...).loss` bawaan: di transformers 4.5x VisionEncoderDecoderModel tidak punya
+    `loss_type`, jadi jatuh ke `ForCausalLMLoss` yang menggeser labels sekali lagi. Dekoder sudah menerima
+    labels yang digeser (`shift_tokens_right`), sehingga model belajar menebak token dua langkah ke depan
+    dan hasil generate tidak terbaca (fine-tune 18 Des: loss turun, skor validasi tetap 0).
+    """
+    import torch.nn.functional as F
+
+    return F.cross_entropy(logits.float().reshape(-1, logits.size(-1)), labels.reshape(-1), ignore_index=IGNORE_ID)
+
+
 def latih_satu_epoch(model, loader, optimizer, scaler=None, akumulasi: int = 1, log_tiap: int = 50) -> float:
     """Satu epoch dengan fp16 (bila ada `scaler`). Mengembalikan rata-rata loss."""
     import torch
@@ -89,8 +102,10 @@ def latih_satu_epoch(model, loader, optimizer, scaler=None, akumulasi: int = 1, 
     total, n = 0.0, 0
     optimizer.zero_grad()
     for langkah, (pixel_values, labels) in enumerate(loader, start=1):
+        labels = labels.to(perangkat)
         with torch.autocast(device_type=perangkat.type, dtype=torch.float16, enabled=scaler is not None):
-            loss = model(pixel_values=pixel_values.to(perangkat), labels=labels.to(perangkat)).loss / akumulasi
+            logits = model(pixel_values=pixel_values.to(perangkat), labels=labels).logits
+        loss = loss_token(logits, labels) / akumulasi
         (scaler.scale(loss) if scaler else loss).backward()
         if langkah % akumulasi == 0:
             if scaler:

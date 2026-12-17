@@ -89,6 +89,22 @@ def test_json2token_format_donut():
     assert {"<s_menu>", "</s_menu>", "<s_nm>", "<s_total_price>"} <= kunci
 
 
+def test_loss_token_tidak_menggeser_labels():
+    try:
+        import torch
+    except ImportError:
+        return  # laptop tanpa torch: dites di .venv / Colab
+    from features.dl_finetune import IGNORE_ID, loss_token
+
+    labels = torch.tensor([[5, 7, 2, IGNORE_ID]])
+    logits = torch.full((1, 4, 10), -20.0)
+    for t, tok in enumerate([5, 7, 2, 0]):
+        logits[0, t, tok] = 20.0  # logits posisi t tepat menebak labels posisi t
+    assert loss_token(logits, labels).item() < 1e-3
+    # model yang menebak satu langkah ke depan (gejala geser ganda) harus dihukum
+    assert loss_token(logits.roll(-1, dims=1), labels).item() > 10
+
+
 def test_extract_stub_dan_gambar_kosong():
     assert extract(b"") == contoh_struk()
     lama = os.environ.get("DL_BACKEND")
