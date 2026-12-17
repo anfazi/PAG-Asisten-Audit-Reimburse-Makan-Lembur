@@ -24,14 +24,17 @@ Batas penggantian adalah Rp75.000 per orang per makan, sudah termasuk service da
 
 ## Pasal 3. Item yang boleh dan tidak boleh diklaim
 
-Yang boleh diklaim adalah makanan dan minuman non-alkohol, misalnya nasi, lauk, camilan, air mineral, teh, kopi, dan jus. Yang tidak boleh diklaim adalah minuman beralkohol (misalnya bir, anggur, dan koktail), rokok, dan barang yang bukan makanan atau minuman. Klaim yang memuat item terlarang ditolak.
+Yang boleh diklaim adalah makanan siap santap dan minuman non-alkohol, misalnya nasi, lauk, camilan, air mineral, teh, kopi, dan jus. Yang tidak boleh diklaim adalah minuman beralkohol (misalnya bir, anggur, dan koktail), bahan makanan yang belum diolah (misalnya beras, telur mentah, daging mentah, sayur mentah, minyak goreng, dan bumbu dapur), rokok, dan barang yang bukan makanan atau minuman. Klaim yang memuat item terlarang ditolak.
 
 **Tanya:** Apakah kopi boleh diklaim?
 **Jawab:** Boleh. Semua minuman non-alkohol boleh diklaim.
 
+**Tanya:** Saya membeli bahan makanan untuk dimasak sendiri, apakah boleh diklaim?
+**Jawab:** Tidak. Bahan makanan tidak boleh diklaim, hanya makanan siap santap.
+
 ## Pasal 4. Satu klaim per hari lembur
 
-Setiap karyawan hanya boleh mengajukan satu klaim makan untuk satu hari lembur. Struk yang sama tidak boleh diajukan dua kali. Klaim yang terindikasi ganda berstatus perlu review dan diperiksa tim keuangan.
+Setiap karyawan hanya boleh mengajukan satu klaim makan untuk satu hari lembur. Struk yang sama tidak boleh diajukan dua kali. Klaim ganda ditolak.
 
 **Tanya:** Saya makan dua kali saat lembur, apakah keduanya bisa diklaim?
 **Jawab:** Tidak. Hanya satu klaim untuk satu hari lembur.
@@ -45,7 +48,7 @@ Klaim diajukan paling lambat 7 hari setelah tanggal makan. Klaim yang diajukan l
 
 ## Pasal 6. Bukti struk dan kecocokan total
 
-Klaim wajib dilampiri foto struk asli yang jelas dan terlihat utuh. Subtotal ditambah service dan pajak harus sama dengan total struk. Karyawan boleh mengoreksi hasil pembacaan struk sebelum klaim diperiksa, selama sesuai dengan struk aslinya. Klaim yang totalnya tidak cocok dengan rinciannya berstatus perlu review.
+Klaim wajib dilampiri foto struk asli yang jelas dan terlihat utuh. Subtotal ditambah service dan pajak harus sama dengan total struk. Karyawan boleh mengoreksi hasil pembacaan struk sebelum klaim diperiksa, selama sesuai dengan struk aslinya. Klaim yang totalnya tidak cocok dengan rinciannya ditolak.
 
 **Tanya:** Bagaimana kalau foto struk saya buram?
 **Jawab:** Ambil ulang foto yang jelas, atau koreksi hasil bacanya sesuai struk asli.

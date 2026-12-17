@@ -218,6 +218,8 @@ def answer(pertanyaan: str, hasil: HasilAnalisis) -> str:
             "Bila pertanyaannya tentang aturan atau pengandaian (bagaimana kalau, boleh tidak, apa akibatnya), jawab "
             "dari PASAL saja dan jangan sebut status atau nominal klaim ini. Pakai DATA KLAIM hanya bila yang "
             "ditanyakan adalah alasan atau hasil keputusan klaim ini.\n"
+            "Bila kondisi yang disebut penanya berbeda dari DATA KLAIM (misalnya ia menyebut total tidak cocok, padahal "
+            "total_cocok lolos), anggap itu pengandaian: jawab akibatnya menurut PASAL, walau ia menulis 'klaim saya'.\n"
             f"Jawab persis '{TIDAK_DIATUR}' hanya bila pertanyaannya soal penggantian biaya atau proses klaim, tetapi "
             "tidak ada satu pun PASAL atau DATA KLAIM yang membahasnya.\n"
             f"Jawab persis '{DI_LUAR_TOPIK}' bila pertanyaannya tidak terkait klaim (misalnya coding, pengetahuan umum, "
