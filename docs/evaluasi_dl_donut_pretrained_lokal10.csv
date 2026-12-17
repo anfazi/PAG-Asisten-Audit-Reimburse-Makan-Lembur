@@ -1,0 +1,11 @@
+idx,detik,jumlah_item_pred,jumlah_item_acuan,subtotal_pred,subtotal_acuan,total_pred,total_acuan,semua_field_cocok,jenis_kesalahan
+0,12.75,1,1,-60000,60000,60000,60000,False,angka salah baca
+1,6.52,3,3,91000,91000,91000,91000,True,
+2,6.94,2,2,28000,28000,28000,28000,True,nama item salah baca
+3,6.7,1,1,11000,11000,11000,11000,True,
+4,7.77,3,3,194000,194000,174600,174600,True,nama item salah baca
+5,6.69,1,1,28182,28182,31000,31000,True,
+6,7.21,3,3,46000,46000,46000,46000,True,nama item salah baca
+7,6.93,2,2,100909,100909,111000,111000,True,
+8,7.77,1,1,45455,45455,50000,50000,True,
+9,6.5,1,1,36000,36000,36000,36000,True,nama item salah baca

@@ -2,6 +2,12 @@ streamlit>=1.40
 pandas
 pillow
 # Tambahkan di sini saat fitur diisi, misalnya:
-# Anggota 1: torch, transformers, datasets (training di Colab, bukan di laptop)
+# Anggota 1 (DL, Donut). Tanpa torch aplikasi tetap jalan dengan contoh struk (stub).
+# Unduhan pertama model Donut sekitar 0,8 GB, disimpan di cache Hugging Face.
+torch
+transformers>=4.40,<5
+sentencepiece
+protobuf
+datasets  # hanya untuk eval_dl.py (CORD v2)
 # Anggota 2: scikit-learn, xgboost
 # Anggota 3: sentence-transformers, faiss-cpu, google-generativeai (atau groq)
