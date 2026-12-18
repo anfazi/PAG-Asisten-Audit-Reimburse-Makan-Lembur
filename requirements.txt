@@ -3,5 +3,6 @@ pandas
 pillow
 # Tambahkan di sini saat fitur diisi, misalnya:
 # Anggota 1: torch, transformers, datasets (training di Colab, bukan di laptop)
-# Anggota 2: scikit-learn, xgboost
+# Nofry (ML): 
+scikit-learn==1.6.1
 # Anggota 3: sentence-transformers, faiss-cpu, google-generativeai (atau groq)
