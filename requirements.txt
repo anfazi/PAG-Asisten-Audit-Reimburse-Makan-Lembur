@@ -9,7 +9,8 @@ transformers>=4.40,<5
 sentencepiece
 protobuf
 datasets  # hanya untuk eval_dl.py (CORD v2)
-# Anggota 2: scikit-learn, xgboost
+# Anggota 2 (ML):
+scikit-learn==1.6.1
 # Anggota 3 (GenAI + RAG):
 sentence-transformers
 faiss-cpu
