@@ -2,8 +2,6 @@
 .streamlit/secrets.toml
 __pycache__/
 .venv/
-data/*
-models/*
 !data/.gitkeep
 !models/.gitkeep
 artifact/
