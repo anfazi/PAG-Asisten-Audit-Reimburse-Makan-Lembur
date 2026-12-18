@@ -1,9 +1,23 @@
 """Tes Fitur 1 (DL) tanpa torch: `py -m pytest test_dl.py` atau `py test_dl.py`."""
-import os
-
 from features.dl_cord import evaluasi, jenis_kesalahan, parse_harga, parse_ke_struk, parse_qty
-from features.dl_extract import contoh_struk, extract
+from features.dl_extract import extract
 from schemas import Item, Struk
+
+def contoh_struk() -> Struk:
+    """Struk CORD sebagai data uji (bukan pengganti DL)."""
+    return Struk(
+        items=[
+            Item("BLACK PEPPER MEATBALL", 1, 76500),
+            Item("QUARTO FORMANGGI PASTA", 1, 82500),
+            Item("GREEN TEA WITH CRUMBLE", 1, 56000),
+            Item("ORIGINAL BREWED TEA", 2, 46000),
+        ],
+        subtotal=261000,
+        service=15660,
+        pajak=27666,
+        total=304326,
+    )
+
 
 # gt_parse struk contoh CORD di dokumen rancangan (formatnya sama dengan keluaran Donut)
 GT_CONTOH = {
@@ -116,17 +130,12 @@ def test_loss_token_tidak_menggeser_labels():
     assert loss_token(logits.roll(-1, dims=1), labels).item() > 10
 
 
-def test_extract_stub_dan_gambar_kosong():
-    assert extract(b"") == contoh_struk()
-    lama = os.environ.get("DL_BACKEND")
-    os.environ["DL_BACKEND"] = "stub"
+def test_extract_gambar_kosong_ditolak():
     try:
-        assert extract(b"bukan gambar") == contoh_struk()
-    finally:
-        if lama is None:
-            os.environ.pop("DL_BACKEND")
-        else:
-            os.environ["DL_BACKEND"] = lama
+        extract(b"")
+    except ValueError:
+        return
+    raise AssertionError("gambar kosong harus ditolak, bukan diganti data contoh")
 
 
 if __name__ == "__main__":

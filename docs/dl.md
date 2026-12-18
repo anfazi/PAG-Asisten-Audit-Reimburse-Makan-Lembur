@@ -23,9 +23,9 @@ Foto struk masuk, `Struk` keluar (item, qty, harga baris, subtotal, service, paj
 2. Bila tidak ada: `naver-clova-ix/donut-base-finetuned-cord-v2` (Donut pretrained CORD). **Ini model yang dipakai
    untuk demo**, karena skornya lebih tinggi daripada fine-tune tim (lihat Hasil). Jadi `models/donut-cord/`
    sengaja tidak dibuat.
-3. Bila torch belum terpasang: contoh struk (stub), supaya anggota lain tetap bisa menjalankan aplikasi.
+torch dan transformers wajib terpasang. Gambar kosong atau gagal dibaca menimbulkan galat (tidak ada data contoh pengganti).
 
-Variabel lingkungan: `DL_BACKEND=auto|donut|stub`, `DL_MODEL=<folder atau nama model>`.
+Variabel lingkungan: `DL_MODEL=<folder atau nama model>`.
 Unduhan pertama model sekitar 0,8 GB.
 
 ## Menjalankan

@@ -4,11 +4,14 @@ from unittest.mock import patch
 
 from features import genai_explain as g
 from features.ml_analyze import BATAS_PER_ORANG, analyze
-from pipeline import baca_struk
-from schemas import FormKlaim
+from schemas import FormKlaim, Item, Struk
 
-FORM = FormKlaim("Karyawan 1", "2026-12-10", "17:00", "20:00", 1)
-STRUK = baca_struk(b"")
+FORM = FormKlaim("Karyawan 1", "2026-10-07", "18:00", "21:30", 1)  # punya catatan lembur di data/lembur_sintetis.csv
+STRUK = Struk(  # struk CORD; total jauh di atas batas, jadi hasil ML: perlu review, nominal dipotong ke batas
+    items=[Item("BLACK PEPPER MEATBALL", 1, 76500), Item("QUARTO FORMANGGI PASTA", 1, 82500),
+           Item("GREEN TEA WITH CRUMBLE", 1, 56000), Item("ORIGINAL BREWED TEA", 2, 46000)],
+    subtotal=261000, service=15660, pajak=27666, total=304326,
+)
 HASIL = analyze(STRUK, FORM)
 BAIK = "Klaim perlu review. Disetujui Rp75.000 dari Rp304.326 karena melebihi batas (Pasal 2)."
 

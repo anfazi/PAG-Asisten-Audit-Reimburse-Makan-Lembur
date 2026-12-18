@@ -6,43 +6,22 @@ Model: Donut (OCR-free, gambar langsung menjadi JSON berformat label CORD).
   sebagai pembanding dan cadangan.
 
 Pengaturan lewat variabel lingkungan (opsional):
-- `DL_BACKEND`: `auto` (bawaan), `donut`, atau `stub`.
-  `auto` memakai Donut bila torch dan transformers terpasang; bila belum, memakai contoh struk
-  supaya anggota lain tetap bisa menjalankan aplikasi tanpa memasang torch.
 - `DL_MODEL`: folder checkpoint atau nama model Hugging Face, untuk menimpa pilihan otomatis di atas.
 - `DL_TASK_PROMPT`: token awal dekoder, bawaan `<s_cord-v2>` (sama untuk pretrained dan fine-tune tim).
 """
 import io
-import logging
 import os
 import re
 from functools import lru_cache
 from pathlib import Path
 
 from features.dl_cord import parse_ke_struk
-from schemas import Item, Struk
+from schemas import Struk
 
-log = logging.getLogger(__name__)
 
 MODEL_PRETRAINED = "naver-clova-ix/donut-base-finetuned-cord-v2"
 FOLDER_FINETUNE = Path(__file__).resolve().parent.parent / "models" / "donut-cord"
 TASK_PROMPT = "<s_cord-v2>"
-
-
-def contoh_struk() -> Struk:
-    """Struk contoh dari CORD. Dipakai tes cangkang (gambar kosong) dan mode tanpa torch."""
-    return Struk(
-        items=[
-            Item("BLACK PEPPER MEATBALL", 1, 76500),
-            Item("QUARTO FORMANGGI PASTA", 1, 82500),
-            Item("GREEN TEA WITH CRUMBLE", 1, 56000),
-            Item("ORIGINAL BREWED TEA", 2, 46000),
-        ],
-        subtotal=261000,
-        service=15660,
-        pajak=27666,
-        total=304326,
-    )
 
 
 def nama_model() -> str:
@@ -51,15 +30,6 @@ def nama_model() -> str:
     if (FOLDER_FINETUNE / "config.json").exists():
         return str(FOLDER_FINETUNE)
     return MODEL_PRETRAINED
-
-
-def donut_tersedia() -> bool:
-    try:
-        import torch  # noqa: F401
-        import transformers  # noqa: F401
-    except ImportError:
-        return False
-    return True
 
 
 @lru_cache(maxsize=2)
@@ -106,10 +76,6 @@ def baca_json(image, nama: str | None = None) -> dict | list:
 
 
 def extract(image_bytes: bytes) -> Struk:
-    backend = os.getenv("DL_BACKEND", "auto").lower()
-    if backend == "stub" or not image_bytes:
-        return contoh_struk()
-    if backend == "auto" and not donut_tersedia():
-        log.warning("torch/transformers belum terpasang: Fitur DL memakai contoh struk (stub).")
-        return contoh_struk()
+    if not image_bytes:
+        raise ValueError("Gambar struk kosong")
     return parse_ke_struk(baca_json(image_bytes))
