@@ -10,4 +10,8 @@ sentencepiece
 protobuf
 datasets  # hanya untuk eval_dl.py (CORD v2)
 # Anggota 2: scikit-learn, xgboost
-# Anggota 3: sentence-transformers, faiss-cpu, google-generativeai (atau groq)
+# Anggota 3 (GenAI + RAG):
+sentence-transformers
+faiss-cpu
+google-genai
+python-dotenv
